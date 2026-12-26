@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zcash-ua-r2-doctor"
+version = "0.1.0"
+description = "Zero-dependency ZIP-316 (R0 & R2/PQ), ZIP-320 TEX, ZIP-321 payment URI linter, and NU8 gRPC parity probe."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+authors = [{name = "baijl9924"}]
+
+[project.scripts]
+zcash-ua-doctor = "zcash_ua_doctor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["zcash_ua_doctor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

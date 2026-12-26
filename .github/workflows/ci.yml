@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run Python ZIP-316/320/321 conformance suite
+        run: python -m pytest -v
+      - name: Cross-verify browser JS codec against official vectors
+        run: node scripts/test_js_codec.mjs

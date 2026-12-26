@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>zcash-ua-r2-doctor: ZIP-316 R2/PQ Inspector &amp; NU8 gRPC Parity</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101824'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='18' font-weight='bold' text-anchor='middle' fill='%23f4b728'%3EZ%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Zero-dependency offline ZIP-316 (R0 & R2/PQ), ZIP-320 TEX, and ZIP-321 payment URI linter alongside live Zcash NU8 public gRPC parity telemetry.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div>
+        <p class="brand-eyebrow">Zcash Developer Tooling &middot; MIT</p>
+        <h1>zcash-ua-r2-doctor</h1>
+        <p class="subtitle">Offline ZIP-316 (R0 and R2/PQ), ZIP-320 TEX, and ZIP-321 URI linter paired with hourly live NU8 public gRPC parity monitoring.</p>
+      </div>
+      <nav class="header-links" aria-label="Project links">
+        <a class="chip-link" href="./data/status.json">status.json</a>
+        <a class="chip-link" href="./data/history.csv">history.csv</a>
+        <a class="chip-link" href="https://github.com/baijl9924/zcash-ua-r2-doctor">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs">
+      <div class="tablist" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-monitor" aria-selected="true" tabindex="0">Live NU8 Parity</button>
+        <button type="button" role="tab" id="tab-inspector" aria-selected="false" tabindex="-1">Offline Address &amp; URI Linter</button>
+        <button type="button" role="tab" id="tab-upgrades" aria-selected="false" tabindex="-1">Pools &amp; Upgrades</button>
+      </div>
+
+      <section role="tabpanel" id="panel-monitor" aria-labelledby="tab-monitor" tabindex="0">
+        <div class="panel-inner">
+          <div class="kpi-grid" id="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Reference Tip</div><div class="kpi-value mono" id="kpi-tip">Loading...</div><div class="kpi-sub" id="kpi-updated">Fetching snapshot</div></div>
+            <div class="kpi-card"><div class="kpi-label">Consensus Branch</div><div class="kpi-value mono" id="kpi-branch">-</div><div class="kpi-sub" id="kpi-upgrade">-</div></div>
+            <div class="kpi-card"><div class="kpi-label">Mainnet gRPC Online</div><div class="kpi-value mono" id="kpi-online">-</div><div class="kpi-sub" id="kpi-skew">-</div></div>
+            <div class="kpi-card"><div class="kpi-label">PQ Lightwallet Flags</div><div class="kpi-value mono" id="kpi-pq">-</div><div class="kpi-sub">pqTransparent + pqCompact</div></div>
+          </div>
+
+          <div class="card">
+            <h2>Public gRPC Endpoints (CompactTxStreamer/GetLightdInfo)</h2>
+            <p>Probed hourly via pure-stdlib HTTP/2 gRPC with TLS 1.3 ALPN h2. Compares live block height, consensus branch ID, backend software, and ZIP-273 PQ capability flags.</p>
+            <div tabindex="0" role="region" aria-labelledby="ep-caption" class="table-wrapper">
+              <table class="ep-table">
+                <caption id="ep-caption">Live Zcash public lightwalletd, Ztreamer, and zidecar endpoints</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Endpoint</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Height (Lag)</th>
+                    <th scope="col">Branch</th>
+                    <th scope="col">Server / Node</th>
+                    <th scope="col">PQ Flags</th>
+                    <th scope="col">Latency</th>
+                  </tr>
+                </thead>
+                <tbody id="endpoints-body">
+                  <tr><td colspan="7">Loading endpoint snapshot...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Independent Reference APIs</h2>
+            <p>Cross-checks tip height across independent REST indexers to catch single-operator skew.</p>
+            <div class="ref-grid" id="refs-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-inspector" aria-labelledby="tab-inspector" hidden="until-found">
+        <div class="panel-inner">
+          <div class="card">
+            <h2>Offline ZIP-316 (R0 / R2 / PQ), ZIP-320 TEX &amp; ZIP-321 Inspector</h2>
+            <p>Everything runs locally inside your browser using zero-dependency JavaScript (RFC 7693 BLAKE2b, F4Jumble inverse, Bech32m, CompactSize, Base58Check). Inputs are never transmitted over the network.</p>
+
+            <div class="inspector-controls">
+              <button type="button" class="btn" data-sample="zu_exp">Sample R2 zu1 (expiry)</button>
+              <button type="button" class="btn" data-sample="tu_exp">Sample R2 tu1 (P2PKH+expiry)</button>
+              <button type="button" class="btn" data-sample="r0_mixed">Sample R0 u1 (mixed)</button>
+              <button type="button" class="btn" data-sample="uvf_exp">Sample R2 uvf1 (UFVK)</button>
+              <button type="button" class="btn" data-sample="tex">Sample ZIP-320 tex1</button>
+              <button type="button" class="btn" data-sample="uri">Sample ZIP-321 URI</button>
+              <button type="button" class="btn" data-sample="bad_uri">Sample Invalid URI</button>
+            </div>
+
+            <label for="inspector-input" class="kpi-label">Paste Unified Address, UFVK, UIVK, TEX address, or zcash: URI</label>
+            <textarea id="inspector-input" spellcheck="false" autocomplete="off" autocapitalize="none" placeholder="zu1..., tu1..., u1..., uvf1..., uvi1..., tex1..., or zcash:..."></textarea>
+
+            <div class="inspector-controls" style="margin-block-start: 0.75rem;">
+              <button type="button" class="btn btn-primary" id="btn-lint">Inspect Locally</button>
+              <button type="button" class="btn" id="btn-clear">Clear</button>
+            </div>
+
+            <div id="inspector-output" class="result-box" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-upgrades" aria-labelledby="tab-upgrades" hidden="until-found">
+        <div class="panel-inner">
+          <div class="card">
+            <h2>Live Shielded &amp; Transparent Value Pools</h2>
+            <p id="pool-summary">Loading pool distribution...</p>
+            <div class="pool-bars" id="pool-bars"></div>
+          </div>
+
+          <div class="card">
+            <h2>Hourly Tip &amp; PQ Readiness History</h2>
+            <p>Backed by committed CSV snapshots updated by GitHub Actions.</p>
+            <div id="history-chart"></div>
+          </div>
+
+          <div class="card">
+            <h2>Mainnet Network Upgrade Schedule</h2>
+            <div tabindex="0" role="region" aria-labelledby="upg-caption" class="table-wrapper">
+              <table>
+                <caption id="upg-caption">Observed mainnet consensus upgrades and branch IDs</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Upgrade</th>
+                    <th scope="col">Activation Height</th>
+                    <th scope="col">Consensus Branch ID</th>
+                  </tr>
+                </thead>
+                <tbody id="upgrades-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      MIT licensed. Official test vectors attributed to <a href="https://github.com/zcash/zcash-test-vectors">zcash/zcash-test-vectors</a>. Data snapshot generated automatically without mocks.
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
